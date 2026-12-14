@@ -48,7 +48,8 @@ export function play(ctx,asset){
     ctx.cut?.()
     frame=0
     twilight=+state.night
-    routes.reset()
+    if(ctx.startRoof)routes.roam()
+    else routes.reset()
     motor.reset(position,heading,start)
     actor.root.position.copy(motor.position).add(standoff(motor.position,motor.action,0))
     lens.reset(view)
@@ -97,6 +98,10 @@ export function play(ctx,asset){
   function summit(){
     // Look out toward the river, down at the first sphere. Keep Rook
     // aligned with forward input.
+    if(ctx.startRoof){
+      const yaw=-1.85
+      return reset({position:ctx.startRoof,heading:Math.PI+yaw,start:t,view:{yaw,pitch:.32,zoom:6.1}})
+    }
     const yaw=0
     reset({position:[94,460,294],heading:Math.PI+yaw,start:t,
       view:{yaw,pitch:.85,zoom:6.10}})

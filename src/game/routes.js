@@ -193,6 +193,7 @@ export function createRoutes(ctx) {
   }
 
   function draw(camera,{paused,hide:hidden}={}) {
+    if (ctx.startRoof) return
     if (hidden) {
       trail?.hide()
       panel?.hide()

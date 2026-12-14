@@ -64,6 +64,13 @@ canvas.addEventListener('webglcontextrestored',()=>{if(!gfx.recovering)location.
 screen.querySelector('button').onclick=()=>location.reload()
 
 function realtime(ctx,game){
+  if(ctx.startRoof){
+    document.title='Bordeaux Swing'
+    const credit=document.createElement('small')
+    credit.textContent=ctx.credit
+    credit.style.cssText='position:fixed;left:8px;bottom:6px;color:white;text-shadow:0 1px 3px black;font:11px sans-serif;pointer-events:none'
+    document.body.append(credit)
+  }
   const sound=createSound()
   const assist=cameraAssist(),pulse=haptics()
   // Sound and music are on by default. Browsers let them start on the first key or tap.
@@ -82,7 +89,7 @@ function realtime(ctx,game){
     togglePause(){
       state.paused=!state.paused
       // Opening the menu is a moment to look for a board that was out of reach.
-      if(state.paused){stats?.idle();board.retry()}
+      if(state.paused){stats?.idle();if(!ctx.startRoof)board.retry()}
       // Closing the results card returns the city to free roam, with no
       // course until a restart.
       else{
@@ -121,9 +128,9 @@ function realtime(ctx,game){
   const panel=racePanel({host:ui.menu.raceCard,board,view:ui.menu.view,device:()=>ui.device})
   ui.menu.raceKeys=panel.navigate
   board.on(e=>{if(e.type==='status')sync()})
-  board.probe()
+  if(!ctx.startRoof)board.probe()
   // How many are playing now. A click opens the leaderboard, as Tab does.
-  const playing=livePill({async open(){
+  const playing=!ctx.startRoof&&livePill({async open(){
     if(!board.available)await board.retry()
     if(board.available&&!panel.showing)actions.leaderboard()
   }})
@@ -233,7 +240,7 @@ function realtime(ctx,game){
     ui.sync({sound:sound.on,boundary:game.motor.action.boundary})
     const drawing=perf.now()
     game.render(n*beat,ui.hide)
-    playing.show(!state.paused&&!ui.hide)
+    if(playing)playing.show(!state.paused&&!ui.hide)
     frame.render=perf.now()-drawing
     if(n){
       // The governor sees the wall time between drawn frames and how much

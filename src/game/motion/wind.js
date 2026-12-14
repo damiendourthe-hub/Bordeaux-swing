@@ -2,10 +2,10 @@ import { annex, mills } from '../../world/street/map.js'
 
 // Keep directional input intact at the shoreline and district edges.
 // Slow the outward component without turning the player.
-export function winds({expanded,borough,crossing}) {
+export function winds({expanded,borough,crossing,bounds}) {
   const east = crossing || borough ? 953 : expanded ? 380 : 219
   const north = crossing || borough ? 1218 : expanded ? 553 : 260
-  const base = [
+  const base = bounds ?? [
     ['x',24-east,1], ['x',east,-1],
     ['z',crossing ? -1272 : -134,1], ['z',north,-1]
   ]
@@ -51,7 +51,7 @@ export function winds({expanded,borough,crossing}) {
       const room = Math.max(0,distance)
       // A bow can push a swimmer beyond the current. Ease back in once
       // the hull has passed, preserving any faster inward stroke.
-      if (distance < 0 && crossing && axis === 'x' && p.z < -135 && p.z > -662) {
+      if (distance < 0 && !bounds && crossing && axis === 'x' && p.z < -135 && p.z > -662) {
         const speed = Math.min(5,-distance*3)
         v.x = sign*Math.max(v.x*sign,speed)
         continue

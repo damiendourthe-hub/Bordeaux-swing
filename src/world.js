@@ -36,25 +36,26 @@ import {apply} from './world/workshop.js'
 import {builders} from './world/offloaded.js'
 
 // Start the district workers while the page boots.
-warm(Object.keys(builders))
+const original=typeof location!=='undefined'&&new URLSearchParams(location.search).get('city')==='original'
+if(original)warm(Object.keys(builders))
 
 // Build the skyline in layers. Yield between districts on small machines
 // so the loader stays responsive while we make the procedural atlases.
 export async function city(ctx,progress){
   ctx.expanded=true
-  ctx.borough=true
+  ctx.borough=original
   ctx.crossing=true
   const proof=typeof __CAPTURE__!=='undefined'&&__CAPTURE__&&typeof location!=='undefined'
     ? new URLSearchParams(location.search) : null
   const pigments=proof?.has('proof')&&proof.has('originalColors') ? null : palette(ctx)
-  const order=[manhattan,bridge,river,riverMasts,blocks,landmark,street,trees,uptown,rail,foundry,roofs,
-    links,tank,studio,garden,utility,rigging,details,hoists,loft,vapor,borough,downtown,heights,mills,el,sidewalk]
+  const order=original?[manhattan,bridge,river,riverMasts,blocks,landmark,street,trees,uptown,rail,foundry,roofs,
+    links,tank,studio,garden,utility,rigging,details,hoists,loft,vapor,borough,downtown,heights,mills,el,sidewalk]:[(await import('./world/bordeaux.js')).bordeaux]
   ctx.readbacks=[]
   const sent=new WeakSet()
   // Some districts build in workers while the main thread builds the others.
   // Each is added to the stage at its own place in the order.
   const away=new Map(Object.entries(builders).map(([name,builder])=>[builder,name]))
-  const dispatched=perf.now(),shop=workshop(ctx,[...away.values()])
+  const dispatched=perf.now(),shop=original&&workshop(ctx,[...away.values()])
   if(shop){
     await shop.started
     perf.span('start workers',dispatched)
