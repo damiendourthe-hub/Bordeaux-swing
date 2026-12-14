@@ -21,25 +21,12 @@ export const CLOTH = 0, INK = 1, METAL = 2, RIB = 3, COIL = 4, STROKE = 5
 export const FACE = 6, HAND = 7, DENIM = 8, JACKET = 9, HOOD = 10, PRINT = 11, LEATHER = 12
 export const ribbon = (a,b,t) => [a,1-sat(t),b,sat(t)]
 
-// Recover the artist's metric cutting table from either the archived or the packed rig.
-// All the patterns below use millimetres in bind space. Only this boundary knows about
-// Draco-style position normalisation, mesh scale and the rig's native bone order.
 export function cuttingTable(asset) {
-  const source = asset.scene.getObjectByProperty('isSkinnedMesh',true)
-  const {bones, boneInverses} = source.skeleton
+  const {bones} = asset
   const index = Object.fromEntries(bones.map((b,i) => [b.name, i]))
-  const packed = boneInverses[index.root].clone().invert()
-  const s = V().setFromMatrixScale(packed).x
-  const offset = V().setFromMatrixPosition(packed)
-  const position = new T.Matrix4().makeScale(s,s,s).setPosition(offset)
-  const inverses = boneInverses.map(m => m.clone().multiply(position))
-  const bind = inverses.map(m => m.clone().invert())
+  const bind = bones.map(b=>b.matrixWorld.clone())
+  const inverses = bind.map(m=>m.clone().invert())
   const joint = name => V().setFromMatrixPosition(bind[index[name]]).multiplyScalar(1000)
-  const table = position.clone().invert()
-  function vertex(i) {
-    const attrs = source.geometry.attributes
-    return V().fromBufferAttribute(attrs.position,i).applyMatrix4(source.bindMatrix).applyMatrix4(table).multiplyScalar(1000)
-  }
 
   const pos = [], norm = [], idx = [], ir = [], wt = [], pigment = [], uv = [], brush = []
   const hasNormal = []
@@ -140,10 +127,9 @@ export function cuttingTable(asset) {
     skin.name = 'Rook'
     skin.frustumCulled = false
     skin.bind(new T.Skeleton(bones,inverses),new T.Matrix4())
-    source.removeFromParent()
     asset.scene.add(skin)
     return skin
   }
 
-  return {source,bones,index,bind,joint,vertex,put,tri,panel,ellipsoid,cord,finish}
+  return {bones,index,bind,joint,put,tri,panel,ellipsoid,cord,finish}
 }

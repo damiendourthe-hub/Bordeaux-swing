@@ -11,8 +11,8 @@ async function decode(ctx,url,seconds) {
 
 async function load(ctx) {
   const [music,city] = await Promise.all([
-    decode(ctx,new URL('../out/sound/rooftops.mp3',import.meta.url),lengths.music),
-    decode(ctx,new URL('../out/sound/crossings.mp3',import.meta.url),lengths.city),
+    decode(ctx,new URL('../art/sound/rooftops.mp3',import.meta.url),lengths.music),
+    decode(ctx,new URL('../art/sound/crossings.mp3',import.meta.url),lengths.city),
   ])
   return {music,city}
 }

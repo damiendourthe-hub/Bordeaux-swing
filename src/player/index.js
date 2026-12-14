@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { cuttingTable } from './atelier.js'
 import { movement } from './movement.js'
-import { figure } from './figure.js'
+import { figure, rig } from './figure.js'
 import { tailor, spool } from './tailor.js'
 import { hair, hairSpring } from './hair.js'
 import { shoes } from './shoes.js'
@@ -16,10 +16,9 @@ import { director } from './phases.js'
 
 const u = value => ({value})
 
-// Release the temporary cutting patterns and scan geometry before play.
+// Release the temporary cutting patterns before play.
 function assemble(asset, uniforms) {
-  const table = cuttingTable(asset)
-  uniforms.scan = u(table.source.material.map)
+  const table = cuttingTable({scene:asset.scene,bones:rig(asset.scene)})
   figure(table)
   tailor(table)
   hair(table)

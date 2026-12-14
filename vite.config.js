@@ -165,7 +165,7 @@ const outputs={
   production:'build',
   test:'test',
   capture:'capture',
-  edge:'edge'
+  static:'static',edge:'edge'
 }
 
 export default defineConfig(({command,mode})=>{
@@ -176,7 +176,7 @@ export default defineConfig(({command,mode})=>{
   const capture=target==='capture'
   const signup=process.env.SIGNUP==='on'
   if(!existsSync('out/pack.bin'))throw Error('Run npm run pack to prepare the scene.')
-  if(['rooftops','crossings'].some(name=>!existsSync('out/sound/'+name+'.mp3'))){
+  if(['rooftops','crossings'].some(name=>!existsSync('art/sound/'+name+'.mp3'))){
     throw Error('Run npm run sound to prepare the audio.')
   }
   const pack=readFileSync('out/pack.bin')
@@ -192,7 +192,7 @@ export default defineConfig(({command,mode})=>{
     envDir:false,
     publicDir:false,
     define:{
-      __SCENE_PARTS__:JSON.stringify(parts),__CAPTURE__:capture,__EDGE__:!capture,
+      __SCENE_PARTS__:JSON.stringify(parts),__CAPTURE__:capture,__EDGE__:!capture&&mode!=='static',
       // Where the game lives and what it is called, for the race's share card.
       __SITE__:JSON.stringify({origin:site.origin,title:site.title}),
       // Origin allowed to report play counts, e.g. https://example.com. Empty disables it.

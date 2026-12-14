@@ -1,6 +1,4 @@
-import {Texture,NoColorSpace} from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'meshoptimizer/decoder'
+import {Group,Texture,NoColorSpace} from 'three'
 import {loadPack} from './delivery.js'
 import {perf} from './perf.js'
 
@@ -22,7 +20,7 @@ export async function load(progress=()=>{},low=false,targets={}){
   const file=await loadPack(__SCENE_PARTS__,progress)
   const fetched=perf.span('scene download')
   const size=new DataView(file).getUint32(0,true)
-  const {paintings,descriptor}=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,size)))
+  const {paintings}=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,size)))
   let offset=4+size,finished=0
   const maps=paintings.map(([name,length])=>{
     const bytes=new Uint8Array(file,offset,length)
@@ -33,20 +31,8 @@ export async function load(progress=()=>{},low=false,targets={}){
     })
   })
 
-  // Supply the internal glTF buffer directly to Three's dependency cache.
-  const block=file.slice(offset)
-  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  loader.register(parser=>({
-    name:'scene-buffer',
-    beforeRoot(){
-      parser.cache.add('buffer:0',Promise.resolve(block))
-      // Resize only the scan during decode. Leave the sky and art at full detail.
-      if(low)parser.textureLoader.setOptions?.({
-        premultiplyAlpha:'none',resizeWidth:1024,resizeHeight:1024,resizeQuality:'high'
-      })
-    }
-  }))
-  const [asset,sky,...others]=await Promise.all([loader.parseAsync(descriptor,''),...maps])
+  const asset={scene:new Group()}
+  const [sky,...others]=await Promise.all(maps)
   const art=Object.fromEntries(others.map(map=>[map.name,map]))
   progress(1)
   perf.span('scene decode',fetched)

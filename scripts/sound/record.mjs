@@ -8,7 +8,7 @@ import { guard, durations, lengths, starts } from '../../src/sound/scene.js'
 
 const rate = 48000
 const toSamples = t => Math.round(t*rate)
-const out = fileURLToPath(new URL('../../out/sound/',import.meta.url))
+const out = fileURLToPath(new URL('../../art/sound/',import.meta.url))
 mkdirSync(out,{recursive:true})
 
 // Guard bands keep the MP3 synthesis windows continuous across each

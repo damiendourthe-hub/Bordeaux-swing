@@ -53,40 +53,23 @@ The race starts on the summit where you arrive, facing the river, and the clock 
 ## How it works
 
 - **Three.js 0.180** with hand-written GLSL. Every building, street, bridge, train and passer-by is generated at load time ([`src/world/`](src/world)). The [material](src/render/light.js) layers [surface patterns](src/render/swatches.js), [brush marks](src/render/paper.js), light and shadows in [`wash.frag`](src/render/wash.frag). The [final pass](src/render/finish.frag) adds ink, color separation and depth effects. Some districts ([`offloaded.js`](src/world/offloaded.js)) build in Web Workers while the main thread builds the rest; each joins the scene at its own place in the build order, so both ways make the same city ([`workshop.js`](src/world/workshop.js)).
-- **Player**: a rigged human model with a retargeted walk, re-dressed in code ([`src/player/`](src/player)). Swinging, climbing, parkour and swimming live in [`src/game/`](src/game).
+- **Player**: a procedural humanoid with a generated skeleton, clothing and motion ([`src/player/`](src/player)). Swinging, climbing, parkour and swimming live in [`src/game/`](src/game).
 - **Audio**: the score, a bass-and-drums loop in half-time at 144 BPM, and the city sounds are synthesized offline in plain JavaScript ([`scripts/sound/`](scripts/sound)) and encoded to MP3 with FFmpeg. No samples.
-- **Vite** builds the client. The paintings ([`art/`](art)) and the character are packed into one binary scene file.
+- **Vite** builds the client. The paintings ([`art/`](art)) are packed into one binary scene file.
 - **Cloudflare Worker** ([`worker/`](worker)) serves the build. Scene blocks are sent only to same-origin POSTs and encrypted per request with ephemeral ECDH and AES-GCM ([`src/delivery.js`](src/delivery.js)). It also accepts optional, anonymous play counts (see [Play counts](#play-counts)).
 
 ## Build it yourself
 
-You need Node 24, npm, FFmpeg with `libmp3lame`, and a browser with hardware-accelerated WebGL 2. To build the character you also need Blender 5.2 and ImageMagick.
+Use Node 24, npm and a browser with hardware-accelerated WebGL 2. The two generated MP3s are included in `art/sound/`. Only regenerating them with `npm run sound` requires FFmpeg with libmp3lame.
 
 ```sh
 npm ci
+npm run pack
+npm run dev
 ```
 
-### 1. Get the character model
-
-The character model is not included in this repository. It is built from two free models by [Renderpeople](https://renderpeople.com/free-3d-people/), used under their [terms](https://renderpeople.com/general-terms-and-conditions/). Download the FBX archives `rp_carla_rigged_001_FBX.zip` and `rp_nathan_animated_003_walking_FBX.zip` into one directory. The [rig script](scripts/rig.py) transfers the walk onto the rigged model and writes `out/scans/Carla.glb`, which the game uses:
-
-```sh
-ARCHIVES=/path/to/the/zips
-BLENDER=/path/to/blender   # Blender 5.2 with FBX import; ImageMagick's convert on PATH
-mkdir -p out/scans
-"$BLENDER" -b -noaudio -t 4 --factory-startup --disable-autoexec --python-exit-code 1 \
-  -P scripts/rig.py -- "$ARCHIVES" out/scans
-```
-
-### 2. Pack, record and run
-
-```sh
-npm run pack    # out/pack.bin: paintings, compressed mesh, color map and walk
-npm run sound   # out/sound/rooftops.mp3 and crossings.mp3 (takes about a minute)
-npm run dev     # builds out/build and serves it through the Worker
-```
-
-Open <http://127.0.0.1:4173/>. After code changes, run `npm run build` again, or `npm run preview` to serve the existing build. Repack after changing the rig or a painting.
+Open <http://127.0.0.1:4173/>. Repack after changing a painting.
+Vercel builds the static client in `out/static` using `vercel.json`. This mode serves paintings directly and omits the optional Worker services.
 
 ### Add a painted prop
 
@@ -223,4 +206,4 @@ npx wrangler d1 execute swing-play --remote --command "INSERT OR IGNORE INTO rac
 
 ## License
 
-Code and the paintings in `art/` are released under the [MIT License](LICENSE). The Renderpeople models are not included and remain under their publisher's license. The refused words in [`words.js`](src/game/routes/words.js) are a shortened selection, with additions, from the [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) by Shutterstock, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Code and the paintings in `art/` are released under the [MIT License](LICENSE). The refused words in [`words.js`](src/game/routes/words.js) are a shortened selection, with additions, from the [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) by Shutterstock, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

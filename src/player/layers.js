@@ -97,7 +97,7 @@ void main(){
 `
 
 const fragment = common + /* glsl */`
-uniform sampler2D scan, art, twill;
+uniform sampler2D art, twill;
 uniform vec2 damp;
 #ifdef CITY_LIGHTS
 uniform int lightCount;
@@ -153,7 +153,7 @@ void main(){
       dye=mix(dye,design.rgb,pigment);
     }
   }else if(kind==DENIM){
-    float shade=luma(texture2D(scan,tex).rgb);
+    float shade=.32;
     float z=rest.z-(mix(-27.,23.,ss(229.,756.,rest.y))+sign(rest.x)*5.);
     vec2 map=(vec2(rest.x,1000.-rest.y)+vec2(200.,0.))/800.;
     vec3 front=texture2D(twill,map).rgb;
@@ -168,7 +168,7 @@ void main(){
     dye+=vec3(.28,.19,.19)*outer*thread*(.5+.5*ss(-.5,.5,sin(.91*rest.y)));
     ao=1.-.37*ss(745.,908.,rest.y)-.17*ss(59.,5.,abs(rest.x));
   }else if(kind==HAND){
-    float shade=luma(texture2D(scan,tex).rgb);
+    float shade=.32;
     dye*=.86+.7*shade;
     ao=.52+.48*ss(1040.,993.,rest.y);
   }else if(kind==FACE){
