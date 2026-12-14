@@ -99,8 +99,8 @@ export function play(ctx,asset){
     // Look out toward the river, down at the first sphere. Keep Rook
     // aligned with forward input.
     if(ctx.startRoof){
-      const yaw=-1.85
-      return reset({position:ctx.startRoof,heading:Math.PI+yaw,start:t,view:{yaw,pitch:.32,zoom:6.1}})
+      const yaw=-2.17
+      return reset({position:ctx.startRoof,heading:Math.PI+yaw,start:t,view:{yaw,pitch:.36,zoom:9.5}})
     }
     const yaw=0
     reset({position:[94,460,294],heading:Math.PI+yaw,start:t,

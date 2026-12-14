@@ -1,4 +1,5 @@
 import {ShapeUtils,Vector2} from 'three'
+import {palace,square} from './bourse.js'
 import {Batch} from './batch.js'
 import data from './bordeaux.json' with {type:'json'}
 
@@ -7,7 +8,7 @@ const stone=color=>({kind:'stone',color})
 const walls=[0xdac29e,0xcab497,0xe0cdb0,0xcebba8,0xe7d2ab].map(stone)
 const tiles=[0xa95d46,0xba7155,0x936051,0x655e63,0xbd8061].map(color=>({kind:'ceramic',color}))
 const trim=stone(0xf0ddba),glass={kind:'glass',color:0x374458}
-const blue={kind:'plain',color:0x427b88}
+const blue={kind:'plain',color:0x236478}
 
 function decode(poly){
   return poly.map(r=>{
@@ -39,8 +40,9 @@ function crossings(rings,z){
 
 function building(ctx,b,[height,,poly],index){
   const rings=decode(poly),h=height/10,top=street+h
+  const bourse=rings[0].some(p=>p.x>226&&p.x<320&&Math.abs(p.y)<60)
   const wall=walls[index%walls.length]
-  surface(b,rings,top,tiles[(index*3)%tiles.length])
+  surface(b,rings,top,bourse?{kind:'zinc',color:0x555666}:tiles[(index*3)%tiles.length])
   const zs=rings[0].map(p=>p.y), min=Math.min(...zs),max=Math.max(...zs)
   const n=Math.ceil(max-min),depth=(max-min)/n
   for(let i=0;i<n;i++){
@@ -62,7 +64,8 @@ function building(ctx,b,[height,,poly],index){
       const panel=(l,r,bottom,y,d,style)=>b.quad([l,bottom,d],[r,bottom,d],[r,y,d],[l,y,d],style)
       panel(-w/2,w/2,0,h,0,wall)
       panel(-w/2,w/2,h-.28,h,.035,trim)
-      const bays=Math.floor(w/3)
+      if(bourse)palace(b,w,h)
+      const bays=bourse?0:Math.floor(w/3)
       for(let j=0;j<bays;j++){
         const u=w*((j+.5)/bays-.5)
         for(let k=0;k<floors;k++){
@@ -84,7 +87,15 @@ export function bordeaux(ctx){
   ctx.startRoof[1]+=street
   ctx.waterAt=(x,z)=>river.some(r=>crossings(r,z).filter(v=>v>x).length%2)
   for(const p of data.land)surface(b,decode(p),street-.04,stone(0xc5b69d))
-  for(const p of data.pools)surface(b,decode(p),street+.01,blue)
+  for(const p of data.pools){
+    const rings=decode(p)
+    if(rings[0][0].x>300)square(ctx,b,street,water,rings[0])
+    else surface(b,rings,street+.01,blue)
+  }
+  // Extend only the river backdrop to the bridge, clipped from the same IGN layer.
+  surface(b,decode([[8516,310,9462,1207,9922,1713,9958,1856,10155,2019,11750,3984,12500,4719,
+    12500,8000,9782,8000,8802,6997,8202,6488,7284,5481,5930,3792,5930,-5001,6058,-5001,
+    6272,-3850,6834,-2157,7575,-834,8479,261,8438,313]]),water,blue)
   for(const p of river){
     surface(b,p,water,blue)
     for(const ring of p){

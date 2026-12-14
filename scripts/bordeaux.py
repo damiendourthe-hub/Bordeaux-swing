@@ -61,8 +61,10 @@ def build():
         method = 'E' if not height else 'I' if prop['methode_d_acquisition_altimetrique'].startswith('Interpolation') else 'D'
         poly, = polygons(geo.make_valid(local(f)))
         data['buildings'].append([round((height or typical)*10), method, poly])
-        if f['id'] == 'batiment.29896303':
-            point = geo.maximum_inscribed_circle(local(f)).coords[0]
+        if f['id'] == 'batiment.29895906':
+            # South-east edge overlooking Place de la Bourse, in decimetres.
+            point = (2215, -350)
+            assert local(f).contains(geo.Point(point))
             data['start'] = [round(point[0]), round(height*10), round(point[1])]
     for f in roads:
         # Zero denotes unknown width. Keep only the centreline within the area.
