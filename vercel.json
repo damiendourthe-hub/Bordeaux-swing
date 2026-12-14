@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build && mkdir -p out/private-scene && mv out/build/scene/* out/private-scene/",
+  "outputDirectory": "out/build",
+  "functions": {
+    "api/scene.js": { "includeFiles": "out/private-scene/**" }
+  },
+  "rewrites": [
+    { "source": "/scene/:block", "destination": "/api/scene?block=:block" }
+  ]
+}
